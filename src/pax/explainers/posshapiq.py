@@ -113,7 +113,12 @@ def shap_iq(
 
     with torch.no_grad():
         base_logits = model(prepare_raw_input(X_b, meta, process_fn))
-        target_idx = base_logits.argmax(dim=-1) if target is None else target
+        if target is None:
+            target_idx = base_logits.argmax(dim=-1)
+        elif isinstance(target, int):
+            target_idx = torch.full((X_b.shape[0],), target, dtype=torch.long)
+        else:
+            target_idx = target.view(-1)
 
     B = X_b.shape[0]
     L = X_b.shape[2] if meta.shape_kind == "bcld" else X_b.shape[1]
